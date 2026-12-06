@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">pantallas</string>
+    <string name="facebook_app_id">1175254545028810</string>
+    <string name="fb_login_protocol_scheme">fb1175254545028810</string>
+    <string name="facebook_client_token">10046ac6d2d6820fed2d2af08c7d2280</string>
+</resources>

@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "1040588663368",
+    "project_id": "app-libros-integradora",
+    "storage_bucket": "app-libros-integradora.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1040588663368:android:52221cc14a4e65f69f067d",
+        "android_client_info": {
+          "package_name": "com.examplee.pantallas"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1040588663368-ne21d2f04impfl787t2v625cm39u0hhf.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.examplee.pantallas",
+            "certificate_hash": "c243e7c5bdda53ade8e01a76fb0c1ec0ab07d4a1"
+          }
+        },
+        {
+          "client_id": "1040588663368-8e18oi278u1dcbuc2lc71nv6k3nkdftd.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCdSJ0ZhtJ678F0YgWYxpsqlBRb3z-Fm8M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1040588663368-8e18oi278u1dcbuc2lc71nv6k3nkdftd.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
