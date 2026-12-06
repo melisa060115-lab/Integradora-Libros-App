@@ -75,7 +75,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         etPassword = findViewById(R.id.etPass)
         btnIngresar = findViewById(R.id.btnIngresar)
         btnGoogle = findViewById(R.id.btnGoogle)
-        // Si en tu XML aún se llama btnTwitter, puedes cambiar R.id.btnFacebook por R.id.btnTwitter
+        // Si en tu XML ya cambiaste el ID a btnFacebook, usa R.id.btnFacebook
         btnFacebook = findViewById(R.id.btnTwitter)
 
         // Inicializar la conexión con la base de datos local
@@ -132,7 +132,9 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     private fun irAHome() {
         if (navegandoAHome || isFinishing || isDestroyed) return
         navegandoAHome = true
-        val intent = Intent(this, HomeActivity::class.java)
+        val intent = Intent(this, HomeActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        }
         startActivity(intent)
         finish()
     }
@@ -283,9 +285,10 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         super.onActivityResult(requestCode, resultCode, data)
     }
 
-    // Método para mantener la sesión abierta si el usuario ya se había logueado
+    // Mantiene la sesión activa si ya había un usuario autenticado o sesión local activa
     override fun onStart() {
         super.onStart()
+        navegandoAHome = false
         if (auth.currentUser != null || tieneSesionLocalActiva()) {
             irAHome()
         }

@@ -1,5 +1,6 @@
 package com.examplee.pantallas
 
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.hardware.Sensor
@@ -22,10 +23,11 @@ import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
+import com.examplee.pantallas.R
 import com.examplee.pantallas.model.Libro
 import com.examplee.pantallas.model.LibroResponse
 import com.examplee.pantallas.network.RetrofitClient
-import com.examplee.pantallas.R
+import com.facebook.login.LoginManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch
@@ -187,86 +189,81 @@ class HomeActivity : AppCompatActivity(), SensorEventListener {
                     true
                 }
                 R.id.nav_Salir -> {
-                    cerrarSesionGoogle()
-                    true
+                    cerrarSesion()
+                    false
                 }
                 else -> false
             }
         }
     }
 
-    // MÉTODO PARA CERRAR SESIÓN
-    private fun cerrarSesionGoogle() {
+    // MÉTODO PARA CERRAR SESIÓN SIN BLOQUEAR LA NAVEGACIÓN
+    private fun cerrarSesion() {
+        val prefs = getSharedPreferences("sesion_app", Context.MODE_PRIVATE)
+        prefs.edit().putBoolean("sesion_local_activa", false).apply()
+
         auth.signOut()
+
+        try {
+            LoginManager.getInstance().logOut()
+        } catch (_: Exception) {
+            // No interrumpir si la sesión no proviene de Facebook
+        }
+
+        val intent = Intent(this@HomeActivity, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        }
+        startActivity(intent)
+        finish()
 
         lifecycleScope.launch {
             try {
-                credentialManager.clearCredentialState(
-                    ClearCredentialStateRequest()
-                )
-            } catch (e: Exception) {
-                Toast.makeText(this@HomeActivity, "Error al cerrar sesión", Toast.LENGTH_SHORT).show()
+                credentialManager.clearCredentialState(ClearCredentialStateRequest())
+            } catch (_: Exception) {
+                // Evitar fallos si no hay credencial de Google activa
             }
-
-            val intent = Intent(this@HomeActivity, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            }
-            startActivity(intent)
         }
     }
 
     // Se ejecuta cuando cambia el nivel de luz ambiental
     override fun onSensorChanged(event: SensorEvent?) {
-        // Verificar que el evento provenga del sensor de luz
         if (event?.sensor?.type == Sensor.TYPE_LIGHT) {
-            // Leer iluminancia en lux
             val luz = event.values[0]
 
-            // Aplicar modo oscuro cuando hay poca luz
             if (luz < 50f) {
-                // Definir color de fondo oscuro
                 val colorFondoOscuro = Color.parseColor("#121212")
-                // Aplicar color oscuro a los contenedores
                 contenedorPrincipal?.setBackgroundColor(colorFondoOscuro)
                 scrollPrincipal?.setBackgroundColor(colorFondoOscuro)
                 contenedorContenidoHome?.setBackgroundColor(colorFondoOscuro)
 
-                // Cambiar color de textos a blanco para buen contraste
                 tvResultado.setTextColor(Color.WHITE)
                 tvTituloGeneros?.setTextColor(Color.WHITE)
                 tvTituloRecomendaciones?.setTextColor(Color.WHITE)
                 tvTituloContinuar?.setTextColor(Color.WHITE)
 
-                // Cambiar color de íconos superiores a blanco
                 imgLogo?.setColorFilter(Color.WHITE)
                 imgPerfil?.setColorFilter(Color.WHITE)
             } else if (luz > 500f) {
-                // Aplicar modo claro cuando hay mucha luz
                 val colorFondoClaro = Color.WHITE
-                // Aplicar color claro a los contenedores
                 contenedorPrincipal?.setBackgroundColor(colorFondoClaro)
                 scrollPrincipal?.setBackgroundColor(colorFondoClaro)
                 contenedorContenidoHome?.setBackgroundColor(colorFondoClaro)
 
-                // Cambiar color de textos a negro para buen contraste
                 tvResultado.setTextColor(Color.BLACK)
                 tvTituloGeneros?.setTextColor(Color.BLACK)
                 tvTituloRecomendaciones?.setTextColor(Color.BLACK)
                 tvTituloContinuar?.setTextColor(Color.BLACK)
 
-                // Cambiar color de íconos superiores a negro
                 imgLogo?.setColorFilter(Color.BLACK)
                 imgPerfil?.setColorFilter(Color.BLACK)
             }
         }
     }
 
-    // Método obligatorio de SensorEventListener
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
         // Sin cambios necesarios
     }
 
-    // Registrar sensor al reanudar la actividad
     override fun onResume() {
         super.onResume()
         val sensorActual = sensorLuz
@@ -279,7 +276,6 @@ class HomeActivity : AppCompatActivity(), SensorEventListener {
         }
     }
 
-    // Liberar sensor al pausar la actividad
     override fun onPause() {
         super.onPause()
         sensorManager?.unregisterListener(this)
